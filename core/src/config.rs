@@ -11,7 +11,15 @@ pub(crate) const IOS_CLIENT_ID: &str = "58bd3c95768941ea9eb4350aaa033eb3";
 // android or ios needs to be mocked, the `os_version` has to be set to a valid version.
 // Otherwise, client-token or login5 requests will fail with a generic invalid-credential error.
 /// See [std::env::consts::OS]
-pub const OS: &str = std::env::consts::OS;
+///
+/// Android builds present themselves as Linux: they sign in through the
+/// desktop (Keymaster) OAuth client, and Spotify rejects that grant when the
+/// session, user agent and login5 requests claim to be the Android app.
+pub const OS: &str = if cfg!(target_os = "android") {
+    "linux"
+} else {
+    std::env::consts::OS
+};
 
 // valid versions for some os:
 // 'android': 30
